@@ -8,8 +8,8 @@ const params = {
   particleCount: 200,
   speed: { min: 1, max: 3 },
   weight: { min: 1, max: 3 },
-  strokeColor: "#000000",
-  colorScheme: "solid",
+  strokeColor: "#40476d",
+  colorScheme: "tints",
   paletteSize: 6,
   shadeLimit: 10,
   tintLimit: 92,
@@ -21,8 +21,8 @@ const params = {
   spawnOnClick: true,
   paused: false,
   respawn: true,
-  allowIntersect: true,
-  minSpace: 8,
+  allowIntersect: false,
+  minSpace: 5,
 };
 
 let pane;
