@@ -8,7 +8,7 @@ This repository contains the source code for interactive [p5.js](https://p5js.or
 
 | Folder | Description | Blog tutorial |
 |--------|-------------|---------------|
-| [`christmas-lights/`](christmas-lights/) | Hang glowing strands on a small night exterior. Cables rest as catenaries, and a tug sends them swinging | — |
+| [`christmas-lights/`](christmas-lights/) | Hang glass bulbs on a brick wall. Cables rest as catenaries, and a tug sends them swinging | — |
 | [`drums/`](drums/) | Rudiment trainer, groove lessons, fill generator, song recorder, and sticking desk with Web MIDI for the Alesis Nitro Max | — |
 | [`leaves/`](leaves/) | Deterministic watercolor leaves with flow-field placement and live controls | — |
 | [`flow-field/`](flow-field/) | Particles that trace a noise flow field, with color schemes, spacing controls, and high-resolution export | — |

@@ -6,7 +6,7 @@
   <title>Christmas Lights</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,560&family=Outfit:wght@380;500;560&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/app.css">
   <script type="importmap">
   {
@@ -19,69 +19,57 @@
 </head>
 <body>
   <div id="app">
-    <aside id="panel">
-      <header>
-        <p class="kicker">Night exterior</p>
-        <h1>Christmas Lights</h1>
-        <p class="lede">Click the house to drop hooks. The cable hangs in a catenary, and a tug sends it swinging.</p>
-      </header>
-      <section>
-        <div class="row"><span>Tension</span><b id="tension-label">Even swag</b></div>
-        <input id="tension" type="range" min="0" max="1" step="0.01" value="0.62" aria-label="Cable tension">
-        <div class="scale"><span>Slack</span><span>Tight</span></div>
-      </section>
-      <section>
-        <div class="row"><span>Bulb spacing</span><b id="spacing-label">20 cm</b></div>
-        <input id="spacing" type="range" min="0.1" max="0.42" step="0.01" value="0.2" aria-label="Bulb spacing">
-      </section>
-      <section>
-        <div class="row"><span>Sag</span><b id="sag-label">—</b></div>
-        <p class="note" id="strand-note">The next click starts a strand.</p>
-      </section>
-      <section>
-        <span class="label">Color</span>
-        <div class="segmented" role="group" aria-label="Bulb color">
-          <button type="button" data-palette="classic" aria-pressed="true">Classic</button>
-          <button type="button" data-palette="warm" aria-pressed="false">Warm</button>
-          <button type="button" data-palette="icy" aria-pressed="false">Icy</button>
-          <button type="button" data-palette="single" aria-pressed="false">One</button>
-        </div>
-        <label class="color-row" id="color-row" hidden>
-          <span>Bulb color</span>
-          <input id="color" type="color" value="#e23b3b">
-        </label>
-        <label class="check"><input id="twinkle" type="checkbox" checked> Twinkle</label>
-      </section>
-      <section class="actions">
-        <button id="new-strand" type="button">New strand</button>
-        <button id="example" type="button">Example on the eaves</button>
-        <button id="undo" type="button" disabled>Undo</button>
-        <button id="remove-pin" type="button" disabled>Remove last hook</button>
-        <button id="delete-strand" type="button" disabled>Delete strand</button>
-      </section>
-      <section>
-        <span class="label">Strands</span>
-        <ul id="strand-list"></ul>
-      </section>
-      <ul class="hints">
-        <li>Click the wall, eaves, or window</li>
-        <li>Drag a cable to tug it</li>
-        <li>Drag a hook to move it</li>
-        <li>Right-drag to look around</li>
-        <li>Scroll to zoom</li>
-        <li><kbd>N</kbd> new strand · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</li>
-      </ul>
-    </aside>
     <main id="stage">
       <div id="viewport"></div>
-      <div class="hud">
-        <div class="chip">
-          <b id="status-title">Hang a strand</b>
-          <span id="status-body">Click the wall, the eaves, or the window.</span>
-        </div>
-      </div>
-      <button id="panel-toggle" type="button">Panel</button>
     </main>
+    <div class="plate">
+        <div class="plate__brand">
+          <span class="plate__mark">C9</span>
+          <div>
+            <strong id="status-title">Click the wall</strong>
+            <span id="status-body">Hooks go into the brick. Drag the wire and it swings.</span>
+          </div>
+        </div>
+        <p class="note" id="strand-note">The next click starts a strand.</p>
+        <ul id="strand-list"></ul>
+      </div>
+      <form id="dock">
+        <fieldset>
+          <legend>Tension</legend>
+          <div class="meter"><b id="tension-label">Even swag</b><b id="sag-label">—</b></div>
+          <input id="tension" type="range" min="0" max="1" step="0.01" value="0.62" aria-label="Cable tension">
+          <div class="ends"><span>Slack</span><span>Tight</span></div>
+        </fieldset>
+        <fieldset>
+          <legend>Spacing</legend>
+          <div class="meter"><b id="spacing-label">20 cm</b></div>
+          <input id="spacing" type="range" min="0.1" max="0.42" step="0.01" value="0.2" aria-label="Bulb spacing">
+          <div class="ends"><span>Close</span><span>Wide</span></div>
+        </fieldset>
+        <fieldset>
+          <legend>Bulbs</legend>
+          <div class="swatches" role="group" aria-label="Bulb color">
+            <button type="button" class="swatch" data-palette="classic" aria-pressed="true"><i class="swatch--multi"></i>Multi</button>
+            <button type="button" class="swatch" data-palette="warm" aria-pressed="false"><i class="swatch--warm"></i>Warm</button>
+            <button type="button" class="swatch" data-palette="icy" aria-pressed="false"><i class="swatch--ice"></i>Ice</button>
+            <button type="button" class="swatch" data-palette="single" aria-pressed="false"><i class="swatch--one"></i>Solid</button>
+          </div>
+          <div class="color-slot">
+          <label class="color-row" id="color-row" hidden>
+            Solid
+            <input id="color" type="color" value="#e23b3b">
+          </label>
+          </div>
+          <label class="check"><input id="twinkle" type="checkbox" checked> Blink</label>
+        </fieldset>
+        <div class="keys">
+          <button id="new-strand" class="key" type="button">New</button>
+          <button id="example" class="key" type="button">Sample</button>
+          <button id="undo" class="key" type="button" disabled>Undo</button>
+          <button id="remove-pin" class="key" type="button" disabled>Last hook</button>
+          <button id="delete-strand" class="key" type="button" disabled>Drop strand</button>
+        </div>
+      </form>
   </div>
   <script type="module" src="js/main.js"></script>
 </body>
