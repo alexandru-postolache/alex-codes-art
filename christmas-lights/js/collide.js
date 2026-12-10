@@ -1,33 +1,19 @@
-import { layout, roofTopY } from "./layout.js";
+import { layout } from "./layout.js";
 
 const PUSH = 0.012;
-
-function box(minX, minY, minZ, maxX, maxY, maxZ) {
-  return { minX, minY, minZ, maxX, maxY, maxZ };
-}
-
-const { wall, plinth, window: win, door } = layout;
+const { wall } = layout;
+const y0 = wall.centerY - wall.height / 2;
+const y1 = wall.centerY + wall.height / 2;
 
 export const boxes = [
-  box(-wall.width / 2, 0, -wall.depth, wall.width / 2, wall.height, 0),
-  box(
-    -plinth.width / 2,
-    0,
-    -wall.depth - 0.08,
-    plinth.width / 2,
-    plinth.height,
-    plinth.front,
-  ),
-  box(-layout.roof.width / 2, 3.08, 0.72, layout.roof.width / 2, 3.56, 0.84),
-  box(
-    win.cx - win.w / 2 - 0.08,
-    win.cy - win.h / 2 - 0.08,
-    0,
-    win.cx + win.w / 2 + 0.08,
-    win.cy - win.h / 2 + 0.06,
-    win.sill,
-  ),
-  box(door.cx - door.w / 2, plinth.height, 0, door.cx + door.w / 2, plinth.height + door.h, door.depth),
+  {
+    minX: -wall.width / 2,
+    minY: y0,
+    minZ: -wall.depth,
+    maxX: wall.width / 2,
+    maxY: y1,
+    maxZ: 0,
+  },
 ];
 
 function insideBox(p, b) {
@@ -50,28 +36,6 @@ function pushBox(p, b) {
   return true;
 }
 
-function pushRoof(p) {
-  const half = layout.roof.width / 2;
-  if (p.x < -half || p.x > half) return false;
-  if (p.z < -1.12 || p.z > 0.74) return false;
-  if (p.y < 3.4) return false;
-  const top = roofTopY(p.z);
-  if (p.y >= top) return false;
-
-  const options = [
-    { pen: p.y - 3.4, apply: () => { p.y = 3.4 - PUSH; } },
-    { pen: top - p.y, apply: () => { p.y = top + PUSH; } },
-    { pen: p.z - (-1.12), apply: () => { p.z = -1.12 - PUSH; } },
-    { pen: 0.74 - p.z, apply: () => { p.z = 0.74 + PUSH; } },
-    { pen: p.x - (-half), apply: () => { p.x = -half - PUSH; } },
-    { pen: half - p.x, apply: () => { p.x = half + PUSH; } },
-  ];
-  let best = options[0];
-  for (const option of options) if (option.pen < best.pen) best = option;
-  best.apply();
-  return true;
-}
-
 export function resolveOutside(p) {
   const x0 = p.x;
   const y0 = p.y;
@@ -79,7 +43,6 @@ export function resolveOutside(p) {
   for (let guard = 0; guard < 4; guard += 1) {
     let hit = false;
     for (const solid of boxes) hit = pushBox(p, solid) || hit;
-    hit = pushRoof(p) || hit;
     if (!hit) break;
   }
   const dx = p.x - x0;

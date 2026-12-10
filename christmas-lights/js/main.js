@@ -30,7 +30,7 @@ let gesture = null;
 let ghostPoint = null;
 let physicsTime = 0;
 
-const panel = document.querySelector("#panel");
+const dock = document.querySelector("#dock");
 const tensionInput = document.querySelector("#tension");
 const spacingInput = document.querySelector("#spacing");
 const tensionLabel = document.querySelector("#tension-label");
@@ -222,20 +222,20 @@ function writeStatus(hover) {
   if (hover) {
     statusTitle.textContent = hover;
     statusBody.textContent = hover === "Cable" || hover === "Hook"
-      ? "Drag to tug the cable, or drag a hook along the house."
-      : "Click to drop a hook on this surface.";
+      ? "Drag the wire, or slide a hook along the brick."
+      : "Click to set a hook.";
     return;
   }
   if (hooks === 0) {
-    statusTitle.textContent = "Hang a strand";
-    statusBody.textContent = "Click the wall, the eaves, or the window.";
+    statusTitle.textContent = "Click the wall";
+    statusBody.textContent = "Hooks go into the brick. Drag the wire and it swings.";
     sagLabel.textContent = "—";
     strandNote.textContent = "The next click starts a strand.";
     return;
   }
   const count = strand ? strand.pins.length : 0;
   statusTitle.textContent = count ? `${count} hooks on strand ${strand.id}` : `Strand ${strand?.id ?? ""}`;
-  statusBody.textContent = "Drag the cable to tug it. Right-drag to look around.";
+  statusBody.textContent = "Drag the wire to swing it. Right-drag looks along the wall.";
   const sag = visibleSag(strand);
   sagLabel.textContent = sag == null ? "—" : formatLength(sag);
   strandNote.textContent = strand
@@ -298,8 +298,7 @@ function surfaceHit() {
   if (hits.length === 0 || !hits[0].face) return null;
   const hit = hits[0];
   const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
-  let surface = hit.object.userData.surface || "House";
-  if (surface === "Eaves" && normal.y > 0.45) surface = "Roof";
+  const surface = hit.object.userData.surface || "Wall";
   return {
     kind: "surface",
     surface,
@@ -325,7 +324,7 @@ function addPin(pin) {
       history.pop();
       syncButtons();
       statusTitle.textContent = "Too close";
-      statusBody.textContent = "Drop the next hook a little farther along the house.";
+      statusBody.textContent = "Set the next hook farther along the wall.";
       return;
     }
   }
@@ -367,9 +366,9 @@ function hangExample() {
   pushUndo();
   const strand = makeStrand();
   strand.tension = 0.58;
-  const xs = [-2.15, -0.7, 0.75, 2.2];
+  const xs = [-1.55, -0.5, 0.55, 1.6];
   for (const x of xs) {
-    strand.pins.push({ x, y: 3.14, z: 0.84, nx: 0, ny: 0, nz: 1 });
+    strand.pins.push({ x, y: 3.15, z: 0, nx: 0, ny: 0, nz: 1 });
   }
   strand.chain = buildChain(strand.pins, strand.tension);
   strands.push(strand);
@@ -473,7 +472,8 @@ function onPointerMove(event) {
       writeStatus("Hook");
     } else if (hit?.kind === "surface") {
       view.canvas.style.cursor = "crosshair";
-      ghostPoint = hookPosition(hit.pin);
+      const hook = hookPosition(hit.pin);
+      ghostPoint = { x: hook.x, y: hook.y, z: hook.z, nx: hit.pin.nx, ny: hit.pin.ny, nz: hit.pin.nz };
       writeStatus(hit.surface);
     } else {
       view.canvas.style.cursor = "";
@@ -515,8 +515,8 @@ function onPointerUp(event) {
   } else if (!gesture.moved && hit?.kind === "pin") {
     activeId = hit.strand.id;
   } else if (!gesture.moved && !hit) {
-    statusTitle.textContent = "Missed the house";
-    statusBody.textContent = "Click the wall, the eaves, or the window.";
+    statusTitle.textContent = "Missed the wall";
+    statusBody.textContent = "Click the brick.";
   }
   view.controls.enabled = true;
   gesture = null;
@@ -541,9 +541,7 @@ document.querySelector("#example").addEventListener("click", hangExample);
 undoButton.addEventListener("click", undo);
 removeButton.addEventListener("click", removeLast);
 deleteButton.addEventListener("click", deleteStrand);
-document.querySelector("#panel-toggle").addEventListener("click", () => {
-  panel.classList.toggle("is-hidden");
-});
+dock.addEventListener("submit", (event) => event.preventDefault());
 
 function armSlider(input, apply) {
   let armed = false;
@@ -634,7 +632,7 @@ window.addEventListener("keydown", (event) => {
   } else if (key === "n") {
     newStrand();
   } else if (key === "h") {
-    panel.classList.toggle("is-hidden");
+    dock.classList.toggle("is-hidden");
   }
 });
 
