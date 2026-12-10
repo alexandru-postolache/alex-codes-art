@@ -1,0 +1,176 @@
+:root {
+  color-scheme: dark;
+  --bg: #100e14;
+  --panel: rgba(18, 16, 24, 0.92);
+  --line: rgba(244, 228, 206, 0.14);
+  --ink: #f7f1e7;
+  --muted: #b7ab9c;
+  --faint: #857868;
+  --gold: #e2b15a;
+  --rose: #d4534a;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
+  font-family: "Outfit", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+body { user-select: none; }
+
+#app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 312px minmax(0, 1fr);
+}
+
+#panel {
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  overflow: auto;
+  padding: 18px 16px 28px;
+}
+#panel.is-hidden { display: none; }
+#panel.is-hidden ~ #stage #panel-toggle { display: inline-flex; }
+#app:has(#panel.is-hidden) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.kicker {
+  margin: 0 0 4px;
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: 0;
+  font-family: "Fraunces", serif;
+  font-size: 32px;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+.lede {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+section { margin-top: 18px; }
+.label, .row span { color: var(--muted); font-size: 13px; }
+.row, .scale, .color-row, .check {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.row b, .color-row span { font-size: 13px; font-weight: 560; }
+.scale { color: var(--faint); font-size: 11px; letter-spacing: 0.04em; }
+.note { margin: 6px 0 0; color: var(--faint); font-size: 12px; }
+
+input[type="range"] {
+  width: 100%;
+  margin: 8px 0 4px;
+  accent-color: var(--gold);
+}
+input[type="color"] {
+  width: 42px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: 8px;
+}
+.color-row { margin-top: 10px; }
+.color-row[hidden] { display: none; }
+.check { justify-content: flex-start; gap: 8px; margin-top: 12px; font-size: 14px; }
+.check input { accent-color: var(--gold); }
+
+.segmented { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.segmented button, .actions button, #strand-list button, #panel-toggle {
+  border: 1px solid var(--line);
+  background: #241f2a;
+  border-radius: 999px;
+  padding: 7px 12px;
+}
+.segmented button[aria-pressed="true"] {
+  background: var(--gold);
+  color: #24180c;
+  border-color: transparent;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions button:disabled { opacity: 0.4; cursor: default; }
+
+#strand-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+#strand-list button { width: 100%; text-align: left; border-radius: 12px; }
+#strand-list button.is-active { border-color: var(--gold); color: var(--gold); }
+#strand-list .empty { color: var(--faint); font-size: 13px; padding: 4px 2px; }
+
+.hints { margin: 18px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.hints li { padding: 4px 0 4px 14px; position: relative; }
+.hints li::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--rose);
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+}
+kbd {
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0 5px;
+}
+
+#stage { position: relative; min-width: 0; min-height: 0; }
+#viewport { position: absolute; inset: 0; touch-action: none; }
+#viewport canvas { display: block; width: 100%; height: 100%; }
+
+.hud {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  right: 16px;
+  display: flex;
+  pointer-events: none;
+}
+.chip {
+  background: rgba(12, 10, 16, 0.72);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+  max-width: min(380px, 70vw);
+}
+.chip b {
+  display: block;
+  font-family: "Fraunces", serif;
+  font-size: 22px;
+  font-weight: 520;
+}
+.chip span { color: var(--muted); font-size: 13px; line-height: 1.4; }
+
+#panel-toggle {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: none;
+}
+
+@media (max-width: 800px) {
+  #app { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  #panel {
+    grid-row: 2;
+    max-height: 42vh;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+  }
+  #stage { grid-row: 1; min-height: 52vh; }
+  #panel-toggle { display: inline-flex; }
+}
